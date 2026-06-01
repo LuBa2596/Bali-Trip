@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bali Trip – Luis & Crew · Sep 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --sand:#F5EFE0;--sand2:#EDE5D0;--sand3:#D9CEAE;
+  --ocean:#0D6E8A;--ocean2:#0A5570;--ocean-light:#E8F4F8;
+  --jungle:#2D6A4F;--jungle-light:#E8F3EC;
+  --sunset:#C45E2A;--sunset-light:#FAF0E8;
+  --text:#1A1208;--text2:#5A4E35;--text3:#8C7D5E;
+  --white:#FFFDF8;--border:#D9CEAE;
+  --radius:10px;--radius-lg:16px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--sand);color:var(--text);min-height:100vh}
+
+/* Layout */
+.app{display:grid;grid-template-columns:260px 1fr 320px;grid-template-rows:60px 1fr;height:100vh;gap:0}
+.topbar{grid-column:1/-1;background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;z-index:10}
+.sidebar{background:var(--white);border-right:1px solid var(--border);overflow-y:auto;padding:16px 0}
+.main{overflow-y:auto;padding:24px}
+.chatpanel{background:var(--white);border-left:1px solid var(--border);display:flex;flex-direction:column}
+
+/* Topbar */
+.logo{font-family:'DM Serif Display',serif;font-size:18px;color:var(--ocean2);letter-spacing:-0.3px}
+.logo span{color:var(--sunset);font-style:italic}
+.trip-meta{font-size:12px;color:var(--text3);margin-left:auto}
+.trip-meta strong{color:var(--text2);font-weight:500}
+.progress-wrap{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text3)}
+.progress-bar{width:120px;height:4px;background:var(--sand2);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:var(--ocean);border-radius:2px;transition:width .3s}
+
+/* Sidebar */
+.sidebar-section{padding:0 12px;margin-bottom:4px}
+.sidebar-label{font-size:10px;font-weight:500;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;padding:8px 8px 4px}
+.day-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;transition:background .15s;border:none;background:none;width:100%;text-align:left}
+.day-item:hover{background:var(--sand)}
+.day-item.active{background:var(--ocean-light)}
+.day-item.active .day-num{background:var(--ocean);color:white}
+.day-num{width:26px;height:26px;border-radius:6px;background:var(--sand2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;color:var(--text2);flex-shrink:0}
+.day-info{flex:1;min-width:0}
+.day-name{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-loc{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-status{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.day-status.done{background:#2D6A4F}
+.day-status.planned{background:var(--ocean)}
+.day-status.open{background:var(--sand3)}
+
+/* Phase badges in sidebar */
+.phase-badge{font-size:10px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-block;margin:4px 8px 2px}
+.phase-1{background:#E8F4F8;color:var(--ocean2)}
+.phase-2{background:var(--jungle-light);color:var(--jungle)}
+.phase-3{background:#FFF3E8;color:#8B4513}
+.phase-4{background:var(--sunset-light);color:var(--sunset)}
+
+/* Main content */
+.view-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px}
+.view-title{font-family:'DM Serif Display',serif;font-size:26px;color:var(--text);line-height:1.2}
+.view-subtitle{font-size:13px;color:var(--text3);margin-top:3px}
+.view-tabs{display:flex;gap:4px;margin-bottom:20px}
+.tab-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:none;font-size:12px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.tab-btn:hover{background:var(--sand2)}
+.tab-btn.active{background:var(--ocean);color:white;border-color:var(--ocean)}
+
+/* Day detail cards */
+.time-entry{display:grid;grid-template-columns:64px 1fr;gap:12px;margin-bottom:10px}
+.te-time{font-size:11px;font-weight:500;color:var(--text3);padding-top:12px;text-align:right;line-height:1.3}
+.te-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;border-left:3px solid var(--border)}
+.te-card.type-highlight{border-left-color:var(--ocean)}
+.te-card.type-food{border-left-color:#BA7517}
+.te-card.type-warn{border-left-color:#C45E2A}
+.te-card.type-tip{border-left-color:var(--jungle);background:var(--jungle-light)}
+.te-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.te-desc{font-size:12px;color:var(--text2);line-height:1.55}
+.te-badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle;font-weight:500}
+.b-green{background:#E8F3EC;color:#1A5C35}
+.b-amber{background:#FFF3E0;color:#7A4A00}
+.b-red{background:#FCEBEB;color:#7A1A1A}
+.b-blue{background:var(--ocean-light);color:var(--ocean2)}
+
+/* Notes panel */
+.notes-area{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:16px}
+.notes-title{font-size:12px;font-weight:500;color:var(--text3);margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.notes-title svg{opacity:.5}
+.notes-textarea{width:100%;border:none;background:none;resize:none;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);line-height:1.6;outline:none;min-height:80px}
+.notes-textarea::placeholder{color:var(--text3)}
+.save-indicator{font-size:11px;color:var(--jungle);opacity:0;transition:opacity .3s}
+.save-indicator.show{opacity:1}
+
+/* Packing list */
+.pack-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--sand2)}
+.pack-item:last-child{border-bottom:none}
+.pack-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+.pack-check.checked{background:var(--jungle);border-color:var(--jungle)}
+.pack-check.checked::after{content:'✓';font-size:10px;color:white;font-weight:700}
+.pack-label{font-size:13px;color:var(--text);transition:all .15s}
+.pack-label.checked{color:var(--text3);text-decoration:line-through}
+.pack-add{display:flex;gap:8px;margin-top:8px}
+.pack-input{flex:1;border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--sand);color:var(--text);outline:none}
+.pack-input:focus{border-color:var(--ocean)}
+.pack-btn{padding:6px 12px;background:var(--ocean);color:white;border:none;border-radius:8px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+
+/* Budget tracker */
+.budget-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.budget-card{background:var(--sand);border-radius:var(--radius);padding:10px 12px}
+.budget-label{font-size:10px;color:var(--text3);font-weight:500;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.budget-val{font-size:18px;font-weight:500;color:var(--text)}
+.budget-sub{font-size:11px;color:var(--text3)}
+.budget-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--sand2);font-size:12px}
+.budget-row:last-child{border:none}
+.budget-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.budget-name{flex:1;color:var(--text2)}
+.budget-amt{font-weight:500;color:var(--text)}
+
+/* Chat panel */
+.chat-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.chat-avatar{width:30px;height:30px;border-radius:50%;background:var(--ocean);display:flex;align-items:center;justify-content:center;font-size:13px;color:white;font-weight:500}
+.chat-name{font-size:13px;font-weight:500;color:var(--text)}
+.chat-status{font-size:11px;color:var(--jungle)}
+.chat-messages{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:85%;padding:9px 12px;border-radius:12px;font-size:12px;line-height:1.55}
+.msg.bot{background:var(--sand2);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.user{background:var(--ocean);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.bot strong{color:var(--ocean2)}
+.msg-time{font-size:10px;color:var(--text3);margin-top:2px}
+.chat-input-wrap{padding:12px;border-top:1px solid var(--border);display:flex;gap:8px}
+.chat-input{flex:1;border:1px solid var(--border);border-radius:20px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--sand);color:var(--text);outline:none;resize:none}
+.chat-input:focus{border-color:var(--ocean)}
+.chat-send{width:34px;height:34px;border-radius:50%;background:var(--ocean);color:white;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.chat-send:hover{background:var(--ocean2)}
+.typing{display:flex;gap:4px;align-items:center;padding:4px 0}
+.typing span{width:6px;height:6px;background:var(--text3);border-radius:50%;animation:bounce .9s infinite}
+.typing span:nth-child(2){animation-delay:.15s}
+.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* Quick action chips */
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.chip{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:11px;font-weight:500;color:var(--text2);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.chip:hover{background:var(--ocean-light);border-color:var(--ocean);color:var(--ocean2)}
+
+/* Overview grid */
+.overview-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
+.ov-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px}
+.ov-card-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.ov-card-val{font-size:22px;font-weight:500;color:var(--text);line-height:1}
+.ov-card-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.phase-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--sand2)}
+.phase-row:last-child{border:none}
+.phase-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.phase-info{flex:1}
+.phase-name{font-size:13px;font-weight:500;color:var(--text)}
+.phase-days{font-size:11px;color:var(--text3)}
+.phase-pct{font-size:12px;font-weight:500;color:var(--text2)}
+
+/* Utility */
+.hidden{display:none!important}
+.section-card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:14px}
+.section-card-title{font-size:13px;font-weight:500;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">Bali <span>Reiseplan</span></div>
+  <div style="display:flex;gap:6px;align-items:center;margin-left:16px">
+    <span style="font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--ocean-light);color:var(--ocean2)">7.–20. Sep 2025</span>
+    <span style="font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:var(--jungle-light);color:var(--jungle)">14 Tage</span>
+  </div>
+  <div class="progress-wrap" style="margin-left:auto">
+    <span>Planung</span>
+    <div class="progress-bar"><div class="progress-fill" id="planProgress" style="width:35%"></div></div>
+    <span id="planPct">35%</span>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sidebar-section">
+    <div style="padding:4px 8px 8px">
+      <button class="tab-btn active" style="width:100%;text-align:left;border-radius:8px" onclick="showView('overview',this)">Übersicht</button>
+    </div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-label">Phase 1 – Süden</div>
+    <span class="phase-badge phase-1">Tag 1–6 · Canggu bis Tanah Lot</span>
+  </div>
+  <div class="sidebar-section" id="daylist1"></div>
+
+  <div class="sidebar-section" style="margin-top:8px">
+    <div class="sidebar-label">Phase 2 – Ubud</div>
+    <span class="phase-badge phase-2">Tag 7–10 · Reisfelder & Tempel</span>
+  </div>
+  <div class="sidebar-section" id="daylist2"></div>
+
+  <div class="sidebar-section" style="margin-top:8px">
+    <div class="sidebar-label">Phase 3 – Vulkane & Küste</div>
+    <span class="phase-badge phase-3">Tag 11–13 · Batur & Amed</span>
+  </div>
+  <div class="sidebar-section" id="daylist3"></div>
+
+  <div class="sidebar-section" style="margin-top:8px">
+    <div class="sidebar-label">Phase 4 – Nordwest</div>
+    <span class="phase-badge phase-4">Tag 14 · Abreise</span>
+  </div>
+  <div class="sidebar-section" id="daylist4"></div>
+</div>
+
+<!-- MAIN -->
+<div class="main" id="mainContent">
+  <!-- overview loaded by JS -->
+</div>
+
+<!-- CHAT PANEL -->
+<div class="chatpanel">
+  <div class="chat-header">
+    <div class="chat-avatar">B</div>
+    <div>
+      <div class="chat-name">Bali-Assistent</div>
+      <div class="chat-status">● Online</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chatMessages">
+    <div class="msg bot">Hey Luis! Alles zum Bali-Trip auf einen Blick. Klick einen Tag links an oder frag mich direkt hier. Was willst du als nächstes planen?</div>
+  </div>
+  <div class="chat-input-wrap">
+    <textarea class="chat-input" id="chatInput" rows="1" placeholder="Frag mich was..." onkeydown="handleKey(event)"></textarea>
+    <button class="chat-send" onclick="sendChat()">↑</button>
+  </div>
+</div>
+
+</div><!-- end .app -->
+
+<script>
+const DAYS = [
+  {id:1,date:'Mo 7.9',name:'Ankunft & Seminyak',loc:'Seminyak',phase:1,status:'planned',
+   entries:[
+    {time:'Nachmittag',type:'neutral',title:'Check-in & Scooter mieten',desc:'Unterkunft in Berawa/Pererenan. Scooter-Rental ~60–80k IDR/Tag. Sofort Gegend erkunden.'},
+    {time:'15:00',type:'food',title:'Erstes Essen: Warung Nasi Campur',badge:'Essen',badgeClass:'b-amber',desc:'Jeder kleine Warung mit "Nasi Campur"-Schild. ~25–35k IDR. Nicht in Tourist-Restaurants.'},
+    {time:'17:00',type:'highlight',title:'Seminyak Beach & Pura Petitenget',badge:'Geheimtipp',badgeClass:'b-green',desc:'Statt Ku De Ta: Pura Petitenget Tempel direkt am Strand. Sonnenuntergang hinter dem Tempel. Kein Eintritt.'},
+    {time:'19:00',type:'food',title:'Abendessen: Warung Sulawesi',badge:'Top Pick',badgeClass:'b-amber',desc:'Jl. Raya Seminyak. Ikan bakar + Plecing kangkung unter 60k IDR.'},
+    {time:'Abend',type:'tip',title:'Jetlag-Tipp: früh schlafen',desc:'Nicht bis 22 Uhr ausgehen. Bali funktioniert für Frühaufsteher.'}
+  ]},
+  {id:2,date:'Di 8.9',name:'Canggu & Echo Beach',loc:'Canggu',phase:1,status:'planned',
+   entries:[
+    {time:'07:00',type:'food',title:'Pasar Canggu Morgenmarkt',badge:'Authentisch',badgeClass:'b-green',desc:'Bubur ayam ~15k IDR. Vor 08:30 Uhr gehen — danach ist der Markt vorbei.'},
+    {time:'08:30',type:'highlight',title:'Canggu Reisfelder (lokale Route)',badge:'Geheimtipp',badgeClass:'b-green',desc:'Richtung Pererenan/Cemagi mit Scooter. Google Maps: "Subak Canggu". Keine Eintrittspreise.'},
+    {time:'10:00',type:'neutral',title:'Batu Bolong Beach',desc:'Surfunterricht beobachten. Ab 11:00 wird\'s voll — dann weiterziehen.'},
+    {time:'12:00',type:'food',title:'Warung Dandelion',badge:'Locals Pick',badgeClass:'b-amber',desc:'Jl. Pantai Batu Bolong. Mie goreng oder Gado-gado ~35k IDR.'},
+    {time:'13:30',type:'tip',title:'Mittagssiesta — Pflicht!',desc:'13–15 Uhr brutal heiss (34°C). Locals machen Mittagsschlaf. Du auch.'},
+    {time:'15:30',type:'highlight',title:'Echo Beach & Pura Batu Mejan',badge:'Besser als Seminyak',badgeClass:'b-green',desc:'15 Min. nördlich von Canggu. Kleiner Tempel direkt am Wasser, komplett unüberlaufen.'}
+  ]},
+  {id:3,date:'Mi 9.9',name:'Nach Nusa Penida',loc:'Nusa Penida',phase:1,status:'planned',
+   entries:[
+    {time:'06:00',type:'neutral',title:'Abfahrt Richtung Sanur Hafen',desc:'Von Canggu ~35 Min. Erste Boote ab 07:00. Ticket vorher online buchen: Maruti Express / Rocky Fast Cruise.'},
+    {time:'07:45',type:'neutral',title:'Ankunft Toyapakeh, Scooter mieten',desc:'~75–100k IDR/Tag. Kurz feilschen. Oder einheimischer Fahrer ~400–500k IDR für ganzen Tag.'},
+    {time:'08:30',type:'highlight',title:'Kelingking Beach Aussichtspunkt',badge:'Absolutes Highlight',badgeClass:'b-green',desc:'Um 08:30 noch kaum Menschen. Abstieg zum Strand: nur mit gutem Schuhwerk. Aussichtspunkt oben reicht.'},
+    {time:'11:00',type:'highlight',title:'Angel\'s Billabong + Broken Beach',badge:'Kombination',badgeClass:'b-green',desc:'Direkt nebeneinander. Angel\'s Billabong nur bei Ebbe betreten. Eintritt ~20k IDR beide.'},
+    {time:'14:30',type:'highlight',title:'Crystal Bay: Schnorcheln',badge:'Mantas möglich',badgeClass:'b-blue',desc:'Klarste Bucht der Westküste. September = perfekte Sicht. Schnorchel-Ausleihe ~50k IDR.'},
+    {time:'18:30',type:'food',title:'Abendessen Toyapakeh Hafen-Warungs',desc:'Ikan bakar direkt vom Grill ~50–70k IDR. Früh schlafen für Morgen-Mantas.'}
+  ]},
+  {id:4,date:'Do 10.9',name:'Mantas & Rückfahrt',loc:'Nusa Penida → Süden',phase:1,status:'planned',
+   entries:[
+    {time:'06:30',type:'highlight',title:'Manta Point Schnorcheln',badge:'Top-Priorität',badgeClass:'b-green',desc:'Frühes Schnorcheln = beste Manta-Chancen. Lokalen Bootsman engagieren ~150k IDR. September = Hochsaison.'},
+    {time:'09:00',type:'highlight',title:'Atuh Beach (optional)',badge:'Geheimtipp',badgeClass:'b-green',desc:'Schönster kaum besuchter Strand. 15–20 Min. steiler Abstieg. Nur wenn Energie vorhanden.'},
+    {time:'11:00',type:'neutral',title:'Check-out & Rückfahrt Sanur',desc:'Boot 12:00/13:00 Uhr. Ankunft Sanur ~13:30–14:00 Uhr.'},
+    {time:'14:00',type:'neutral',title:'Rückweg Canggu oder direkt Uluwatu',desc:'Von Sanur → Uluwatu: ~45–60 Min. Wenn kein Gepäck: direkt durchfahren.'}
+  ]},
+  {id:5,date:'Fr 11.9',name:'Uluwatu',loc:'Bukit-Halbinsel',phase:1,status:'open',entries:[]},
+  {id:6,date:'Sa 12.9',name:'Tanah Lot',loc:'Westküste Südbali',phase:1,status:'open',entries:[]},
+  {id:7,date:'So 13.9',name:'Ankunft Ubud',loc:'Ubud',phase:2,status:'open',entries:[]},
+  {id:8,date:'Mo 14.9',name:'Tegalalang & Ubud',loc:'Ubud',phase:2,status:'open',entries:[]},
+  {id:9,date:'Di 15.9',name:'Tirta Empul & Umgebung',loc:'Ubud Umland',phase:2,status:'open',entries:[]},
+  {id:10,date:'Mi 16.9',name:'Sidemen Valley',loc:'Sidemen',phase:2,status:'open',entries:[]},
+  {id:11,date:'Do 17.9',name:'Gunung Batur Sunrise',loc:'Kintamani',phase:3,status:'open',entries:[]},
+  {id:12,date:'Fr 18.9',name:'Amed & Tulamben',loc:'Ostküste',phase:3,status:'open',entries:[]},
+  {id:13,date:'Sa 19.9',name:'Danau Beratan / Lovina',loc:'Nordbali',phase:3,status:'open',entries:[]},
+  {id:14,date:'So 20.9',name:'Canggu & Abreise',loc:'DPS Airport',phase:4,status:'open',entries:[]}
+];
+
+const PACKING = [
+  {id:'p1',label:'Reisepass (gültig min. 6 Monate)',done:false},
+  {id:'p2',label:'Sarong (für Tempel)',done:false},
+  {id:'p3',label:'Sonnencreme SPF 50+',done:false},
+  {id:'p4',label:'Schnorchel-Set',done:false},
+  {id:'p5',label:'Internationale Krankenversicherung',done:false},
+  {id:'p6',label:'Rupiah (IDR) in Cash tauschen',done:false},
+  {id:'p7',label:'Offline-Karte (Maps.me)',done:false},
+  {id:'p8',label:'Grab App installiert',done:false},
+  {id:'p9',label:'Insektenschutz',done:false},
+];
+
+const ACCOMMODATIONS = [
+  {
+    id:'a1',
+    name:'Unterkunft 1 – Villa Pererenan',
+    checkin:'Di 8. Sep (ab ~15:00 Uhr)',
+    checkout:'Do 10. Sep',
+    nights:2,
+    dates:'8.–10. September (2 Nächte)',
+    booking:'✓ Gefunden – 184€ gesamt zu dritt',
+    area:'Pererenan – ruhig, 10 Min. zum Strand, echter Dorfcharakter',
+    tip:'Gepäck-Tipp: Am 10. Sep früh morgens nach Sanur (Nusa Penida Boot). Großes Gepäck in der Villa lassen – einfach Gastgeber fragen, in Bali fast immer kein Problem. Nur Tagesrucksack mitnehmen nach Penida. Nachmittags zurück, Gepäck holen & ausziehen.',
+    budget:'184€ gesamt (2N · 3 Personen) · ~31€/Person',
+    status:'booked',
+    phase:1,
+    phaseColor:'#0D6E8A'
+  },
+  {
+    id:'a2',
+    name:'Unterkunft 2 – Guesthouse Toyapakeh',
+    checkin:'Mi 9. Sep (abends)',
+    checkout:'Do 10. Sep (mittags)',
+    nights:1,
+    dates:'9.–10. September (1 Nacht)',
+    booking:'✓ Gefunden – 30€ gesamt zu dritt',
+    area:'Toyapakeh, Nusa Penida – direkt am Hafen',
+    tip:'Perfekte Lage für den frühen Manta-Trip am nächsten Morgen. Hafen ist zu Fuß erreichbar. Gepäck der Villa Pererenan bleibt in Canggu – nur Tagesrucksack mitnehmen.',
+    budget:'30€ gesamt (1N · 3 Personen) · ~10€/Person',
+    status:'booked',
+    phase:1,
+    phaseColor:'#0D6E8A'
+  },
+  {
+    id:'a3',
+    name:'Unterkunft 3 – Bukit-Halbinsel',
+    checkin:'Do 10. Sep (abends)',
+    checkout:'Sa 13. Sep',
+    nights:3,
+    dates:'10.–13. September (2–3 Nächte)',
+    booking:'⚠ Noch offen – nach Tag 5/6 Planung entscheiden',
+    area:'Option A: Bukit/Bingin (näher an Uluwatu & Tanah Lot) · Option B: zurück nach Canggu',
+    tip:'Bukit = schönere Lage, näher an den Spots. Canggu = du kennst es, mehr Auswahl. Entscheide wenn Tag 5 & 6 geplant sind.',
+    budget:'~30–70€/Nacht · ~90–210€ gesamt',
+    status:'offen',
+    phase:1,
+    phaseColor:'#0D6E8A'
+  },
+  {
+    id:'a4',
+    name:'Unterkunft 4 – Ubud',
+    checkin:'Sa 13. Sep',
+    checkout:'Mi 17. Sep',
+    nights:4,
+    dates:'13.–17. September (4 Nächte)',
+    booking:'Jetzt buchbar',
+    area:'Campuhan Ridge oder Penestanan (nicht Monkey Forest!)',
+    tip:'Nicht direkt am Monkey Forest buchen – laut und touristisch. Campuhan oder Penestanan ist ruhiger, schöner und günstiger.',
+    budget:'~30–80€/Nacht · ~120–320€ gesamt',
+    status:'open',
+    phase:2,
+    phaseColor:'#2D6A4F'
+  },
+  {
+    id:'a5a',
+    name:'Unterkunft 5a – Kintamani (Batur-Trek)',
+    checkin:'Mi 17. Sep',
+    checkout:'Do 18. Sep',
+    nights:1,
+    dates:'17.–18. September (1 Nacht)',
+    booking:'Jetzt buchbar',
+    area:'Kintamani / Penelokan – direkt am Kraterrand',
+    tip:'Pflicht für den 04:30 Uhr Batur-Trek! Unterkunft am Kraterrand = du bist in 20 Min. am Startpunkt, kein Stau.',
+    budget:'~20–45€/Nacht · ~20–45€ gesamt',
+    status:'open',
+    phase:3,
+    phaseColor:'#8B4513'
+  },
+  {
+    id:'a5b',
+    name:'Unterkunft 5b – Amed (Schnorcheln)',
+    checkin:'Do 18. Sep',
+    checkout:'Fr 19. Sep',
+    nights:1,
+    dates:'18.–19. September (1 Nacht)',
+    booking:'Jetzt buchbar',
+    area:'Amed Beach – direkt am Wasser',
+    tip:'Nach dem Batur-Trek direkt weiterfahren (~2,5h). Unterkunft am Wasser buchen – morgens direkt vom Zimmer ins Meer zum Schnorcheln.',
+    budget:'~20–50€/Nacht · ~20–50€ gesamt',
+    status:'open',
+    phase:3,
+    phaseColor:'#8B4513'
+  },
+  {
+    id:'a6',
+    name:'Unterkunft 6 – Canggu (letzte Nacht)',
+    checkin:'Fr 19. Sep',
+    checkout:'Sa 20. Sep (Abreise)',
+    nights:1,
+    dates:'19.–20. September (1 Nacht)',
+    booking:'Jetzt buchbar',
+    area:'Canggu / Seminyak – max. 40 Min. vom Flughafen',
+    tip:'Dieselbe Unterkunft wie Anfang falls möglich. Flughafen Denpasar: ~30–40 Min. von Canggu. Abreise-Tag locker halten.',
+    budget:'~35–60€/Nacht · ~35–60€ gesamt',
+    status:'open',
+    phase:4,
+    phaseColor:'#C45E2A'
+  }
+];
+
+const BUDGET = [
+  {label:'Flug (geschätzt)',amt:'~550€',dot:'#0D6E8A'},
+  {label:'Unterkunft 14 Nächte',amt:'~560€',dot:'#2D6A4F'},
+  {label:'Essen (lokal)',amt:'~280€',dot:'#BA7517'},
+  {label:'Transport / Scooter',amt:'~140€',dot:'#C45E2A'},
+  {label:'Aktivitäten & Eintritte',amt:'~180€',dot:'#8B4513'},
+  {label:'Nusa Penida Trip',amt:'~85€',dot:'#5A4E35'},
+];
+
+function lsGet(key, fallback){ try{ const v=localStorage.getItem('bali_'+key); return v!==null?JSON.parse(v):fallback; }catch(e){ return fallback; } }
+function lsSet(key, val){ try{ localStorage.setItem('bali_'+key, JSON.stringify(val)); }catch(e){} }
+
+let notes = lsGet('notes', {});
+let packingState = lsGet('packing', null);
+if(!packingState){ packingState={}; PACKING.forEach(p => packingState[p.id] = p.done); }
+
+const savedExtra = lsGet('packingExtra', []);
+savedExtra.forEach(p => { if(!PACKING.find(x=>x.id===p.id)){ PACKING.push(p); packingState[p.id]=packingState[p.id]||false; } });
+
+let activeDay = null;
+let activeView = 'overview';
+
+// Build sidebar
+function buildSidebar(){
+  [1,2,3,4].forEach(phase => {
+    const el = document.getElementById('daylist'+phase);
+    el.innerHTML = '';
+    DAYS.filter(d=>d.phase===phase).forEach(d=>{
+      const btn = document.createElement('button');
+      btn.className = 'day-item' + (activeDay===d.id?' active':'');
+      btn.onclick = () => selectDay(d.id);
+      btn.innerHTML = `
+        <div class="day-num">${d.id}</div>
+        <div class="day-info">
+          <div class="day-name">${d.name}</div>
+          <div class="day-loc">${d.date} · ${d.loc}</div>
+        </div>
+        <div class="day-status ${d.status}"></div>`;
+      el.appendChild(btn);
+    });
+  });
+}
+
+function selectDay(id){
+  activeDay = id;
+  activeView = 'day';
+  buildSidebar();
+  renderDay(id);
+}
+
+function showView(v, btn){
+  activeDay = null;
+  activeView = v;
+  buildSidebar();
+  if(v==='overview') renderOverview();
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+}
+
+// Render overview
+function renderOverview(){
+  const planned = DAYS.filter(d=>d.entries&&d.entries.length>0).length;
+  const pct = Math.round(planned/14*100);
+  document.getElementById('planProgress').style.width=pct+'%';
+  document.getElementById('planPct').textContent=pct+'%';
+
+  const packDone = Object.values(packingState).filter(Boolean).length;
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Mein Bali-Trip</div>
+        <div class="view-subtitle">7.–20. September · 14 Tage · Mix aus allem</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;padding:8px 12px;background:var(--ocean-light);border-radius:8px;font-size:12px;color:var(--ocean2);line-height:1.5">
+      <span>Shared trip plan · Notizen & Packliste werden lokal in deinem Browser gespeichert</span>
+      <button onclick="clearStorage()" style="margin-left:auto;background:none;border:none;font-size:11px;color:var(--text3);cursor:pointer;font-family:'DM Sans',sans-serif;text-decoration:underline;white-space:nowrap">Reset</button>
+    </div>
+    <div class="chip-row">
+      <div class="chip" onclick="selectDay(5)">Tag 5 – Uluwatu planen</div>
+      <div class="chip" onclick="selectDay(8)">Tegalalang-Tipps</div>
+      <div class="chip" onclick="selectDay(11)">Batur-Trek Details</div>
+      <div class="chip" onclick="renderPacking()">Packliste öffnen</div>
+      <div class="chip" onclick="renderBudget()">Budget anzeigen</div>
+      <div class="chip" onclick="renderAccom()">Unterkünfte & Zeitplan</div>
+    </div>
+
+    <div class="overview-grid">
+      <div class="ov-card">
+        <div class="ov-card-title">Tage geplant</div>
+        <div class="ov-card-val">${planned}<span style="font-size:14px;color:var(--text3)">/14</span></div>
+        <div class="ov-card-sub">${14-planned} Tage noch offen</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-card-title">Packliste</div>
+        <div class="ov-card-val">${packDone}<span style="font-size:14px;color:var(--text3)">/${PACKING.length}</span></div>
+        <div class="ov-card-sub">Einträge abhaken</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-card-title">Budget (geschätzt)</div>
+        <div class="ov-card-val" style="font-size:17px">~1.795€</div>
+        <div class="ov-card-sub">Alles inkl. Flug</div>
+      </div>
+      <div class="ov-card">
+        <div class="ov-card-title">Nächster Schritt</div>
+        <div class="ov-card-val" style="font-size:15px;color:var(--ocean2)">Uluwatu</div>
+        <div class="ov-card-sub">Tag 5 noch offen</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-card-title">Phasenübersicht</div>
+      <div class="phase-row"><div class="phase-dot" style="background:#0D6E8A"></div><div class="phase-info"><div class="phase-name">Phase 1 – Süden & Nusa Penida</div><div class="phase-days">Tag 1–6 · Canggu, Penida, Uluwatu, Tanah Lot</div></div><div class="phase-pct" style="color:#0D6E8A">4/6 ✓</div></div>
+      <div class="phase-row"><div class="phase-dot" style="background:#2D6A4F"></div><div class="phase-info"><div class="phase-name">Phase 2 – Ubud & Zentralbali</div><div class="phase-days">Tag 7–10 · Ubud, Tegalalang, Tirta Empul, Sidemen</div></div><div class="phase-pct" style="color:var(--text3)">0/4 —</div></div>
+      <div class="phase-row"><div class="phase-dot" style="background:#8B4513"></div><div class="phase-info"><div class="phase-name">Phase 3 – Vulkane & Ostküste</div><div class="phase-days">Tag 11–13 · Batur, Amed, Tulamben, Lovina</div></div><div class="phase-pct" style="color:var(--text3)">0/3 —</div></div>
+      <div class="phase-row"><div class="phase-dot" style="background:var(--sunset)"></div><div class="phase-info"><div class="phase-name">Phase 4 – Pemuteran & Abreise</div><div class="phase-days">Tag 12–14 · Nordwest, Rückfahrt, DPS</div></div><div class="phase-pct" style="color:var(--text3)">0/1 —</div></div>
+    </div>
+
+    <div class="section-card" id="notesSection">
+      <div class="section-card-title">Meine Notizen</div>
+      <div class="notes-area" style="background:var(--sand);border:none;padding:12px">
+        <textarea class="notes-textarea" id="globalNotes" placeholder="Ideen, offene Fragen, Wünsche für die Reise..." oninput="saveNotes('global',this.value)" rows="4">${notes['global']||''}</textarea>
+        <div class="save-indicator" id="save-global">Gespeichert ✓</div>
+      </div>
+    </div>
+  `;
+}
+
+// Render a day
+function renderDay(id){
+  const day = DAYS.find(d=>d.id===id);
+  if(!day) return;
+  const phaseColors = {1:'var(--ocean)',2:'var(--jungle)',3:'#8B4513',4:'var(--sunset)'};
+  const phaseNames = {1:'Phase 1 – Süden',2:'Phase 2 – Ubud',3:'Phase 3 – Vulkane',4:'Phase 4 – Nordwest'};
+
+  let entriesHTML = '';
+  if(day.entries && day.entries.length > 0){
+    day.entries.forEach(e=>{
+      const badge = e.badge ? `<span class="te-badge ${e.badgeClass}">${e.badge}</span>` : '';
+      entriesHTML += `
+        <div class="time-entry">
+          <div class="te-time">${e.time}</div>
+          <div class="te-card type-${e.type}">
+            <div class="te-title">${e.title}${badge}</div>
+            <div class="te-desc">${e.desc}</div>
+          </div>
+        </div>`;
+    });
+  } else {
+    entriesHTML = `<div style="padding:40px 0;text-align:center;color:var(--text3)">
+      <div style="font-size:28px;margin-bottom:8px">📋</div>
+      <div style="font-size:14px;font-weight:500;margin-bottom:4px">Noch nicht geplant</div>
+      <div style="font-size:12px">Frag den Assistenten rechts für Empfehlungen zu diesem Tag.</div>
+    </div>`;
+  }
+
+  const navPrev = id > 1 ? `<button class="chip" onclick="selectDay(${id-1})">← Tag ${id-1}</button>` : '';
+  const navNext = id < 14 ? `<button class="chip" onclick="selectDay(${id+1})">Tag ${id+1} →</button>` : '';
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="view-header">
+      <div>
+        <div style="font-size:11px;font-weight:500;color:${phaseColors[day.phase]};margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em">${phaseNames[day.phase]}</div>
+        <div class="view-title">Tag ${day.id} – ${day.name}</div>
+        <div class="view-subtitle">${day.date} · ${day.loc}</div>
+      </div>
+      <div style="display:flex;gap:6px">${navPrev}${navNext}</div>
+    </div>
+
+    ${entriesHTML}
+
+    <div class="section-card" style="margin-top:16px">
+      <div class="section-card-title">Meine Notizen für diesen Tag</div>
+      <div style="background:var(--sand);border-radius:8px;padding:12px">
+        <textarea class="notes-textarea" id="notes-${id}" placeholder="Ideen, Buchungsinfos, offene Fragen für Tag ${id}..." oninput="saveNotes('day${id}',this.value)" rows="3">${notes['day'+id]||''}</textarea>
+        <div class="save-indicator" id="save-day${id}">Gespeichert ✓</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderAccom(){
+  const phaseNames={1:'Phase 1 – Süden',2:'Phase 2 – Ubud',3:'Phase 3 – Vulkane',4:'Phase 4 – Abreise'};
+  let html='';
+  ACCOMMODATIONS.forEach((a,i)=>{
+    const isOpen = a.status==='offen';
+    const isBooked = a.status==='booked';
+    const borderColor = isBooked ? '#2D6A4F' : isOpen ? '#C45E2A' : a.phaseColor;
+    const badgeBg = isBooked ? '#E8F3EC' : isOpen ? '#FAF0E8' : '#E8F4F8';
+    const badgeColor = isBooked ? '#085041' : isOpen ? '#8B4513' : '#1A5C35';
+    const badgeText = isBooked ? '🏠 Gebucht' : isOpen ? '⚠ Noch offen' : '✓ Jetzt buchbar';
+    html += `
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px;margin-bottom:12px;border-left:4px solid ${borderColor}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px">
+        <div>
+          <div style="font-size:11px;font-weight:500;color:${a.phaseColor};text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">${phaseNames[a.phase]}</div>
+          <div style="font-size:14px;font-weight:500;color:var(--text)">${a.name}</div>
+          <div style="font-size:13px;font-weight:500;color:${a.phaseColor};margin-top:3px">${a.dates}</div>
+        </div>
+        <span style="font-size:11px;font-weight:500;padding:3px 10px;border-radius:20px;background:${badgeBg};color:${badgeColor};white-space:nowrap;flex-shrink:0">${badgeText}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px">
+        <div style="background:var(--sand);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Check-in</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text)">${a.checkin}</div>
+        </div>
+        <div style="background:var(--sand);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Check-out</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text)">${a.checkout}</div>
+        </div>
+        <div style="background:var(--sand);border-radius:8px;padding:8px 10px">
+          <div style="font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px">Nächte · Budget/N</div>
+          <div style="font-size:12px;font-weight:500;color:var(--text)">${a.nights} Nacht${a.nights>1?'e':''} · ${a.budget.split('·')[0].trim()}</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:6px"><strong style="color:var(--text);font-weight:500">Lage:</strong> ${a.area}</div>
+      <div style="font-size:12px;color:var(--jungle);background:var(--jungle-light);border-radius:6px;padding:6px 10px;line-height:1.5">💡 ${a.tip}</div>
+    </div>`;
+  });
+
+  const totalMin = ACCOMMODATIONS.reduce((s,a)=>s+(a.nights*(parseInt((a.budget.match(/~(\d+)/)||[0,0])[1])||0)),0);
+  const totalMax = ACCOMMODATIONS.reduce((s,a)=>s+(a.nights*(parseInt((a.budget.match(/–(\d+)/)||[0,0])[1])||0)),0);
+  const bookable = ACCOMMODATIONS.filter(a=>a.status==='open').length;
+  const open = ACCOMMODATIONS.filter(a=>a.status==='offen').length;
+  const booked = ACCOMMODATIONS.filter(a=>a.status==='booked').length;
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Unterkünfte & Buchungsplan</div>
+        <div class="view-subtitle">7 Unterkünfte · 14 Nächte · 7.–20. September</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px">
+      <div style="background:#E8F3EC;border-radius:var(--radius);padding:10px 12px;text-align:center">
+        <div style="font-size:22px;font-weight:500;color:#085041">${booked}</div>
+        <div style="font-size:11px;color:#085041">Gebucht</div>
+      </div>
+      <div style="background:var(--jungle-light);border-radius:var(--radius);padding:10px 12px;text-align:center">
+        <div style="font-size:22px;font-weight:500;color:var(--jungle)">${bookable}</div>
+        <div style="font-size:11px;color:var(--jungle)">Noch buchbar</div>
+      </div>
+      <div style="background:#FAF0E8;border-radius:var(--radius);padding:10px 12px;text-align:center">
+        <div style="font-size:22px;font-weight:500;color:#8B4513">${open}</div>
+        <div style="font-size:11px;color:#8B4513">Noch offen</div>
+      </div>
+    </div>
+    <div style="background:var(--ocean-light);border:1px solid #B5D4F4;border-radius:var(--radius-lg);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--ocean2);line-height:1.6">
+      <strong style="font-weight:500">Unterkunft 3 (Bukit) noch offen</strong> — sobald Tag 5 & 6 geplant sind entscheiden wir Bukit vs. Canggu. Alles andere kannst du jetzt buchen.
+    </div>
+    ${html}
+  `;
+}
+
+function renderPacking(){
+  let items = PACKING.map(p=>`
+    <div class="pack-item">
+      <div class="pack-check ${packingState[p.id]?'checked':''}" onclick="togglePack('${p.id}')"></div>
+      <span class="pack-label ${packingState[p.id]?'checked':''}" id="lbl-${p.id}">${p.label}</span>
+    </div>`).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Packliste</div>
+        <div class="view-subtitle">Für 14 Tage Bali – klick zum Abhaken</div>
+      </div>
+    </div>
+    <div class="section-card">
+      ${items}
+      <div class="pack-add">
+        <input class="pack-input" id="newPackItem" placeholder="Neuen Eintrag hinzufügen..." onkeydown="if(event.key==='Enter')addPackItem()">
+        <button class="pack-btn" onclick="addPackItem()">+</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderBudget(){
+  let rows = BUDGET.map(b=>`
+    <div class="budget-row">
+      <div class="budget-dot" style="background:${b.dot}"></div>
+      <div class="budget-name">${b.label}</div>
+      <div class="budget-amt">${b.amt}</div>
+    </div>`).join('');
+
+  document.getElementById('mainContent').innerHTML = `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Budget-Übersicht</div>
+        <div class="view-subtitle">Geschätzte Gesamtkosten für 14 Tage</div>
+      </div>
+    </div>
+    <div class="budget-grid">
+      <div class="budget-card">
+        <div class="budget-label">Gesamt geschätzt</div>
+        <div class="budget-val">~1.795€</div>
+        <div class="budget-sub">Alle Kategorien</div>
+      </div>
+      <div class="budget-card">
+        <div class="budget-label">Pro Tag (ohne Flug)</div>
+        <div class="budget-val">~89€</div>
+        <div class="budget-sub">Mittelklasse Bali</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="section-card-title">Aufschlüsselung</div>
+      ${rows}
+      <div style="padding-top:10px;font-size:11px;color:var(--text3)">Alle Werte sind Schätzungen. Günstiger möglich mit Warungs statt Restaurants, Scooter statt Fahrer.</div>
+    </div>
+  `;
+}
+
+function togglePack(id){
+  packingState[id] = !packingState[id];
+  lsSet('packing', packingState);
+  const check = document.querySelector(`.pack-check[onclick="togglePack('${id}')"]`);
+  const lbl = document.getElementById('lbl-'+id);
+  if(check) check.className='pack-check'+(packingState[id]?' checked':'');
+  if(lbl) lbl.className='pack-label'+(packingState[id]?' checked':'');
+}
+
+function addPackItem(){
+  const inp = document.getElementById('newPackItem');
+  if(!inp||!inp.value.trim()) return;
+  const newId = 'p'+Date.now();
+  const newItem = {id:newId,label:inp.value.trim(),done:false};
+  PACKING.push(newItem);
+  packingState[newId]=false;
+  lsSet('packing', packingState);
+  lsSet('packingExtra', PACKING.filter(p=>p.id.startsWith('p1')||parseInt(p.id.slice(1))>1700000000000));
+  inp.value='';
+  renderPacking();
+}
+
+function saveNotes(key, val){
+  notes[key]=val;
+  lsSet('notes', notes);
+  const indicator = document.getElementById('save-'+key);
+  if(indicator){
+    indicator.classList.add('show');
+    setTimeout(()=>indicator.classList.remove('show'),1500);
+  }
+}
+
+function clearStorage(){
+  if(confirm('Alle gespeicherten Notizen und Packliste-Status löschen?')){
+    try{ Object.keys(localStorage).filter(k=>k.startsWith('bali_')).forEach(k=>localStorage.removeItem(k)); }catch(e){}
+    notes={};
+    packingState={};
+    PACKING.forEach(p=>packingState[p.id]=p.done);
+    renderOverview();
+    alert('Gespeicherte Daten gelöscht.');
+  }
+}
+
+// Chat
+const CHAT_RESPONSES = {
+  'uluwatu': 'Uluwatu ist am besten um **06:30 Uhr** – der Tempel öffnet gegen 07:00, du bist vor den ersten Reisebussen. Kecak-Tanz am Abend (18:00) ist schön, aber sehr touristisch – entscheide selbst. Direkt unterhalb gibt es kleine Warungs am Kliff mit Bintang für 25k IDR.',
+  'tanah lot': 'Tanah Lot: Entweder **07:00 morgens** (fast allein, magisches Licht) oder bei Sonnenuntergang (17:30–18:30) – aber dann mit Massen. Ich empfehle morgens. Warung Tipe-X 200m vom Eingang – lokales Frühstück statt Tourist-Café.',
+  'ubud': 'Ubud-Strategie: Tegalalang um **07:00** (vor 09:00 musst du weg). Markt ist morgens gut, nachmittags Tourist-Kram. Puri Saren Tanz abends im Palast (80k IDR) ist authentischer als die meisten anderen Shows.',
+  'batur': 'Batur Trek: Privater Guide, **04:30 Uhr** Abmarsch (~350k IDR). Du bist oben bevor die 5-Uhr-Buskolonne kommt. Oben gibt es frische Eier, die im Vulkandampf gekocht werden – nicht skippen.',
+  'budget': 'Pro Tag ca. 80–100€ ist realistisch: Unterkunft 25–40€, Essen 10–15€ (lokal), Transport 5–10€, Aktivitäten 10–20€. Nusa Penida kostet ~85€ gesamt für 2 Tage – gut investiert.',
+  'essen': 'Goldene Regel: Wenn Mopeds davor stehen, ist es gut und günstig. Nasi Campur = Reisgericht mit allem drauf, ~25–35k IDR. Ayam betutu = traditionelles balinesisches Hühnchen, wenn du es siehst bestellen.',
+  'default': 'Gute Frage! Was genau möchtest du wissen? Ich kann dir zu jedem Tag, Spot, Budget oder Logistik-Frage helfen.'
+};
+
+function getResponse(msg){
+  const m = msg.toLowerCase();
+  if(m.includes('uluwatu')) return CHAT_RESPONSES.uluwatu;
+  if(m.includes('tanah')) return CHAT_RESPONSES['tanah lot'];
+  if(m.includes('ubud')||m.includes('tegalalang')) return CHAT_RESPONSES.ubud;
+  if(m.includes('batur')||m.includes('vulkan')||m.includes('trek')) return CHAT_RESPONSES.batur;
+  if(m.includes('budget')||m.includes('kosten')||m.includes('geld')) return CHAT_RESPONSES.budget;
+  if(m.includes('essen')||m.includes('warung')||m.includes('food')) return CHAT_RESPONSES.essen;
+  return CHAT_RESPONSES.default;
+}
+
+function addMsg(text, type){
+  const msgs = document.getElementById('chatMessages');
+  const div = document.createElement('div');
+  div.className='msg '+type;
+  div.innerHTML=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  msgs.appendChild(div);
+  msgs.scrollTop=msgs.scrollHeight;
+  return div;
+}
+
+function sendChat(){
+  const inp = document.getElementById('chatInput');
+  const val = inp.value.trim();
+  if(!val) return;
+  addMsg(val,'user');
+  inp.value='';
+
+  const typing = addMsg('<div class="typing"><span></span><span></span><span></span></div>','bot');
+  setTimeout(()=>{
+    typing.innerHTML = getResponse(val).replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+    document.getElementById('chatMessages').scrollTop=99999;
+  }, 800 + Math.random()*400);
+}
+
+function handleKey(e){
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+}
+
+// Init
+buildSidebar();
+renderOverview();
+</script>
+</body>
+</html>
